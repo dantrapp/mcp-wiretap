@@ -1,0 +1,51 @@
+{
+  "name": "mcp-wiretap",
+  "version": "0.1.0",
+  "description": "See everything your AI agents do through MCP. One command. Zero config.",
+  "main": "dist/index.js",
+  "bin": {
+    "mcp-wiretap": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "node --test",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "observability",
+    "debugging",
+    "security",
+    "audit",
+    "cli",
+    "developer-tools",
+    "ai",
+    "llm",
+    "anthropic"
+  ],
+  "author": "Dan Trapp",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dantrapp/mcp-wiretap.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dantrapp/mcp-wiretap/issues"
+  },
+  "homepage": "https://github.com/dantrapp/mcp-wiretap#readme",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.7.0",
+    "chalk": "^5.4.1"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/node": "^22.0.0",
+    "tsup": "^8.3.0",
+    "typescript": "^5.7.0"
+  }
+}
