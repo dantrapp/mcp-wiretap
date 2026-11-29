@@ -41,9 +41,11 @@ export class WiretapProxy {
   private eventCount = 0;
   private displayOptions: Partial<DisplayOptions>;
   private serverCommand: string;
+  private dbPath: string;
 
   constructor(options: ProxyOptions) {
     this.logger = new WiretapLogger(options.dbPath);
+    this.dbPath = options.dbPath || WiretapLogger.defaultDbPath;
     this.displayOptions = options.displayOptions || {};
     this.serverCommand = [options.command, ...options.args].join(" ");
   }
@@ -59,7 +61,7 @@ export class WiretapProxy {
     displayBanner(
       this.serverCommand,
       this.logger.sessionId,
-      WiretapLogger.defaultDbPath
+      this.dbPath
     );
 
     // Spawn the MCP server as a child process

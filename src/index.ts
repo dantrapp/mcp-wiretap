@@ -12,8 +12,9 @@
 import { WiretapProxy } from "./proxy.js";
 import { exportEvents, type ExportFormat } from "./export.js";
 import { listSessions, replaySession, searchEvents } from "./sessions.js";
+import { reportSession } from "./report.js";
 
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 
 function printUsage(): void {
   process.stderr.write(`
@@ -32,6 +33,9 @@ function printUsage(): void {
       npx mcp-wiretap sessions
       npx mcp-wiretap replay <session-id>
       npx mcp-wiretap search <query>
+
+    Summarize a session (tools exposed, latency, errors, polling):
+      npx mcp-wiretap report [session-id] [--format md|json] [--output file]
 
   OPTIONS
 
@@ -58,6 +62,12 @@ function printUsage(): void {
     # Search across all sessions
     npx mcp-wiretap search "read_file"
 
+    # Wrap a remote (HTTP) MCP server through mcp-remote, which handles OAuth
+    npx mcp-wiretap -- npx -y mcp-remote https://example.com/mcp
+
+    # Markdown report for the last session
+    npx mcp-wiretap report --output report.md
+
 `);
 }
 
@@ -75,7 +85,7 @@ function parseArgs(argv: string[]): {
     help: boolean;
     version: boolean;
     // export-specific
-    format?: ExportFormat;
+    format?: string;
     output?: string;
     all: boolean;
     sessionId?: string;
@@ -145,7 +155,7 @@ function parseArgs(argv: string[]): {
         break;
       case "--format":
       case "-f":
-        flags.format = cliArgs[++i] as ExportFormat;
+        flags.format = cliArgs[++i];
         break;
       case "--output":
       case "-o":
@@ -166,7 +176,7 @@ function parseArgs(argv: string[]): {
   // Determine subcommand from first positional arg
   if (positionalArgs.length > 0) {
     const first = positionalArgs[0];
-    if (["export", "sessions", "replay", "search"].includes(first)) {
+    if (["export", "sessions", "replay", "search", "report"].includes(first)) {
       subcommand = first;
     }
   }
@@ -192,7 +202,7 @@ function main(): void {
   switch (parsed.subcommand) {
     case "export": {
       exportEvents({
-        format: parsed.flags.format || "json",
+        format: (parsed.flags.format as ExportFormat) || "json",
         output: parsed.flags.output,
         all: parsed.flags.all,
         dbPath: parsed.flags.db,
@@ -212,6 +222,16 @@ function main(): void {
         process.exit(1);
       }
       replaySession(sessionId, parsed.flags.db, parsed.flags.verbose);
+      return;
+    }
+
+    case "report": {
+      reportSession({
+        sessionId: parsed.positionalArgs[1],
+        dbPath: parsed.flags.db,
+        format: parsed.flags.format === "json" ? "json" : "md",
+        output: parsed.flags.output,
+      });
       return;
     }
 

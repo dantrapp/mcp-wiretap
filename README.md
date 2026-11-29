@@ -60,6 +60,14 @@ Now every tool call Claude Desktop makes through this server is logged.
 claude mcp add filesystem -- npx -y mcp-wiretap -- npx -y @modelcontextprotocol/server-filesystem ~/Code
 ```
 
+## Use with a remote (HTTP) MCP server
+
+Hosted MCP servers speak HTTP and usually need OAuth. Put [mcp-remote](https://www.npmjs.com/package/mcp-remote) behind mcp-wiretap. mcp-remote handles the sign-in in your browser, and mcp-wiretap records everything that crosses it.
+
+```bash
+claude mcp add my-remote -- npx -y mcp-wiretap -- npx -y mcp-remote https://example.com/mcp
+```
+
 ## Terminal Output
 
 ```
@@ -91,6 +99,24 @@ npx mcp-wiretap replay <session-id>
 # Search across all sessions
 npx mcp-wiretap search "read_file"
 ```
+
+## Session Report
+
+```bash
+# Markdown report for the most recent session
+npx mcp-wiretap report
+
+# A specific session, as JSON, to a file
+npx mcp-wiretap report <session-id> --format json --output report.json
+```
+
+The report covers:
+
+- **Tools exposed**, with a check on each one: missing or very short descriptions, parameters with no description, no required parameters declared.
+- **Calls by tool**, with call count, errors, p50, p95 and max latency, and average response size. Errors count both JSON-RPC errors and tool results flagged `isError`.
+- **Repeated calls**, meaning the same tool with the same arguments called three or more times in a row. That's usually a client polling a long-running task.
+- **Requests with no response**, for calls that never came back.
+- **A call timeline** with arguments, latency and errors for every tool call.
 
 ## How It Works
 

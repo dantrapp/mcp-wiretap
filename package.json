@@ -1,6 +1,6 @@
 {
   "name": "mcp-wiretap",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "See everything your AI agents do through MCP. One command. Zero config.",
   "main": "dist/index.js",
   "bin": {
@@ -9,7 +9,7 @@
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
-    "test": "node --test",
+    "test": "node --test test/*.test.mjs",
     "prepublishOnly": "npm run build"
   },
   "keywords": [
